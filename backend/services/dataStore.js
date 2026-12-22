@@ -5,6 +5,7 @@ const METHODS = [
   'findUserByUsername',
   'createUser',
   'updateUser',
+  'updateRegistrationProfile',
   'incrementSessionVersion',
   'setUserDisabled',
   'consumeBackupCode',

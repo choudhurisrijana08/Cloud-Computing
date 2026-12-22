@@ -151,7 +151,15 @@
             );
           } catch (error) {
             if (error.code !== 'auth/email-already-in-use') throw error;
-            credential = await firebase.signIn(form.get('email').trim(), form.get('password'), false);
+            try {
+              credential = await firebase.signIn(form.get('email').trim(), form.get('password'), false);
+            } catch (signInError) {
+              if (['auth/invalid-credential', 'auth/invalid-login-credentials'].includes(signInError.code)) {
+                window.location.assign('login.html?accountExists=1');
+                return;
+              }
+              throw signInError;
+            }
           }
           const idToken = await firebase.getIdToken(credential.user, true);
           const result = await SecureCloudApi.post('/auth/firebase/register', {

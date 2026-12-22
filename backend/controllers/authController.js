@@ -85,26 +85,29 @@ async function firebaseRegister(req, res) {
   const existing = await dataStore.getUser(claims.sub);
   if (existing) {
     if (existing.email !== email) throw httpError('This Firebase account cannot be linked.', 409);
-    if (existing.emailVerified) throw httpError('An account with that email already exists.', 409);
-    const challenge = await otpService.createOtp(existing, 'registration');
+    const registrationUser = await dataStore.updateRegistrationProfile(existing.uid, {
+      fullName: cleanName,
+      username: cleanUsername
+    });
+    const challenge = await otpService.createOtp(registrationUser, 'registration');
     return res.json({
       message: 'A verification code has been sent to your email.',
       challengeId: challenge.id,
-      mfaRequired: existing.mfaEnabled
+      mfaRequired: registrationUser.mfaEnabled
     });
   }
   const emailOwner = await dataStore.findUserByEmail(email);
   if (emailOwner) {
     if (emailOwner.isDisabled) throw httpError('This account is not eligible to register.', 403);
-    const previousFirebaseUid = emailOwner.firebaseUid || emailOwner.uid;
-    if (emailOwner.emailVerified && previousFirebaseUid === claims.sub) {
-      throw httpError('An account with that email already exists.', 409);
-    }
-    const challenge = await otpService.createOtp(emailOwner, 'registration', false, claims.sub);
+    const registrationUser = await dataStore.updateRegistrationProfile(emailOwner.uid, {
+      fullName: cleanName,
+      username: cleanUsername
+    });
+    const challenge = await otpService.createOtp(registrationUser, 'registration', false, claims.sub);
     return res.json({
       message: 'A verification code has been sent to your email.',
       challengeId: challenge.id,
-      mfaRequired: emailOwner.mfaEnabled
+      mfaRequired: registrationUser.mfaEnabled
     });
   }
   const user = await dataStore.createUser({

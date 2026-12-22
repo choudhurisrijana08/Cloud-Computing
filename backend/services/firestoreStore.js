@@ -122,6 +122,48 @@ async function updateUser(uid, updates) {
   return userFromSnapshot(await ref.get());
 }
 
+async function updateRegistrationProfile(uid, { fullName, username }) {
+  const db = getFirestore();
+  const userRef = db.collection(USER_COLLECTION).doc(uid);
+  const usernameRef = db.collection('usernames').doc(username);
+
+  await db.runTransaction(async (transaction) => {
+    const userSnapshot = await transaction.get(userRef);
+    if (!userSnapshot.exists) throw new Error('The account profile no longer exists.');
+
+    const previousUsername = userSnapshot.data().username;
+    const usernameSnapshot = await transaction.get(usernameRef);
+    const previousUsernameRef = previousUsername && previousUsername !== username
+      ? db.collection('usernames').doc(previousUsername)
+      : null;
+    const previousUsernameSnapshot = previousUsernameRef
+      ? await transaction.get(previousUsernameRef)
+      : null;
+
+    const usernameOwnerId = usernameSnapshot.exists ? usernameSnapshot.data().uid : null;
+    if (typeof usernameOwnerId === 'string' && usernameOwnerId !== uid) {
+      const usernameOwner = await transaction.get(db.collection(USER_COLLECTION).doc(usernameOwnerId));
+      if (usernameOwner.exists && usernameOwner.data().username === username) {
+        throw duplicateError('username');
+      }
+    }
+
+    transaction.update(userRef, {
+      fullName,
+      fullNameLower: fullName.toLowerCase(),
+      username
+    });
+    transaction.set(usernameRef, { uid });
+    if (previousUsernameRef
+      && previousUsernameSnapshot.exists
+      && previousUsernameSnapshot.data().uid === uid) {
+      transaction.delete(previousUsernameRef);
+    }
+  });
+
+  return getUser(uid);
+}
+
 async function incrementSessionVersion(uid) {
   const ref = getFirestore().collection(USER_COLLECTION).doc(uid);
   await ref.update({ sessionVersion: FieldValue.increment(1) });
@@ -324,6 +366,7 @@ module.exports = {
   findUserByUsername,
   createUser,
   updateUser,
+  updateRegistrationProfile,
   incrementSessionVersion,
   setUserDisabled,
   consumeBackupCode,
