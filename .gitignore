@@ -1,0 +1,7 @@
+node_modules/
+backend/.env
+backend/uploads/
+backend/*service-account*.json
+backend/*firebase-adminsdk*.json
+npm-debug.log*
+.DS_Store

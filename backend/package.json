@@ -1,0 +1,28 @@
+{
+  "name": "securecloud-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SecureCloud college project: Firebase authentication, authorization, and private storage",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test:email": "node test-email.js"
+  },
+  "engines": {
+    "node": ">=24.12.0"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "firebase-admin": "^14.7.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.7",
+    "otplib": "^12.0.1",
+    "qrcode": "^1.5.4"
+  }
+}

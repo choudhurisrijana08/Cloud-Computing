@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101a35">
+    <title>Admin panel | SecureCloud</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/api.js" defer></script>
+    <script src="js/firebase-bridge.js" defer></script>
+    <script src="js/admin.js" defer></script>
+  </head>
+  <body class="dashboard-page">
+    <header class="site-header dashboard-header">
+      <a class="brand" href="dashboard.html" aria-label="SecureCloud dashboard">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span>Secure<span class="brand-light">Cloud</span></span>
+      </a>
+      <a class="button button-outline button-small" href="dashboard.html">Dashboard</a>
+    </header>
+    <main class="dashboard-main">
+      <section class="welcome-banner">
+        <div><span class="eyebrow">ADMINISTRATION</span><h1>User management</h1><p>Search accounts and manage roles and access.</p></div>
+      </section>
+      <p class="form-message" id="admin-message" role="status" aria-live="polite"></p>
+      <section class="panel">
+        <form id="search-form" class="inline-form">
+          <label for="user-search">Search name, username, or email</label>
+          <input id="user-search" type="search" maxlength="100">
+          <button class="button button-primary" type="submit">Search</button>
+        </form>
+        <div id="user-list" class="admin-user-list" aria-live="polite"></div>
+        <div class="form-row">
+          <button class="button button-outline" id="previous-page" type="button">Previous</button>
+          <span id="pagination-label" class="muted-copy"></span>
+          <button class="button button-outline" id="next-page" type="button">Next</button>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">SecureCloud <span>·</span> Administration</footer>
+  </body>
+</html>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101a35">
+    <title>Dashboard | SecureCloud</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/api.js" defer></script>
+    <script src="js/firebase-bridge.js" defer></script>
+    <script src="js/dashboard.js" defer></script>
+  </head>
+  <body class="dashboard-page">
+    <header class="site-header dashboard-header">
+      <a class="brand" href="dashboard.html" aria-label="SecureCloud dashboard">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span>Secure<span class="brand-light">Cloud</span></span>
+      </a>
+      <a class="button button-outline button-small is-hidden" id="admin-link" href="admin.html">Admin panel</a>
+      <button class="button button-outline button-small" id="logout-button" type="button">Sign out</button>
+    </header>
+    <main class="dashboard-main">
+      <section class="welcome-banner">
+        <div>
+          <span class="eyebrow">YOUR SECURE SPACE</span>
+          <h1>Welcome, <span id="welcome-name">there</span></h1>
+          <p>Your account overview and security settings, all in one place.</p>
+        </div>
+        <div class="welcome-shield" aria-hidden="true">✓</div>
+      </section>
+      <div id="dashboard-message" class="form-message" role="status" aria-live="polite"></div>
+      <section class="dashboard-grid">
+        <article class="panel profile-panel">
+          <div class="panel-heading">
+            <div><span class="eyebrow">PROFILE</span><h2>Account information</h2></div>
+            <span class="avatar" id="profile-initials">SC</span>
+          </div>
+          <dl class="profile-list">
+            <div><dt>Full name</dt><dd id="profile-name">—</dd></div>
+            <div><dt>Username</dt><dd id="profile-username">—</dd></div>
+            <div><dt>Registered email</dt><dd id="profile-email">—</dd></div>
+            <div><dt>Account role</dt><dd id="profile-role">—</dd></div>
+            <div><dt>Email verification</dt><dd><span class="status-pill" id="email-status">—</span></dd></div>
+          </dl>
+          <form id="profile-form" class="inline-form">
+            <label for="edit-full-name">Edit full name</label>
+            <input id="edit-full-name" type="text" maxlength="80" autocomplete="name" required>
+            <button class="button button-primary" type="submit">Save profile</button>
+          </form>
+          <p class="form-message" id="profile-message" role="status" aria-live="polite"></p>
+        </article>
+        <article class="panel security-panel">
+          <div class="panel-heading">
+            <div><span class="eyebrow">ACCOUNT SECURITY</span><h2>Security overview</h2></div>
+            <span class="security-icon" aria-hidden="true">⌑</span>
+          </div>
+          <div class="security-row">
+            <div><strong>Email verification</strong><span>Your email is verified for account recovery.</span></div>
+            <span class="status-pill" id="email-security-status">—</span>
+          </div>
+          <div class="security-row">
+            <div><strong>Authenticator MFA</strong><span>Add a time-based code for extra protection.</span></div>
+            <span class="status-pill" id="mfa-status">—</span>
+          </div>
+          <div class="security-note"><span aria-hidden="true">i</span> Passwords are protected with bcrypt hashing. Sign-in requires an email verification code.</div>
+        </article>
+        <article class="panel">
+          <div class="panel-heading">
+            <div><span class="eyebrow">PASSWORD</span><h2>Change password</h2></div>
+          </div>
+          <form id="change-password-form" class="inline-form">
+            <label for="current-password">Current password</label>
+            <input id="current-password" type="password" autocomplete="current-password" required>
+            <label for="new-password">New password (at least 8 characters)</label>
+            <input id="new-password" type="password" minlength="8" autocomplete="new-password" required>
+            <button class="button button-primary" type="submit">Update password</button>
+          </form>
+          <p class="form-message" id="password-message" role="status" aria-live="polite"></p>
+        </article>
+        <article class="panel">
+          <div class="panel-heading">
+            <div><span class="eyebrow">RECENT ACTIVITY</span><h2>Login and security events</h2></div>
+          </div>
+          <ul id="activity-list" class="activity-list"></ul>
+        </article>
+        <article class="panel">
+          <div class="panel-heading">
+            <div><span class="eyebrow">PRIVATE STORAGE</span><h2>My files</h2></div>
+          </div>
+          <form id="file-upload-form" class="inline-form">
+            <label for="file-input">Upload PDF, PNG, JPEG, or TXT (max 5 MB)</label>
+            <input id="file-input" type="file" accept=".pdf,.png,.jpg,.jpeg,.txt,application/pdf,image/png,image/jpeg,text/plain" required>
+            <button class="button button-primary" type="submit">Upload file</button>
+          </form>
+          <p class="form-message" id="files-message" role="status" aria-live="polite"></p>
+          <ul id="file-list" class="activity-list"></ul>
+        </article>
+        <article class="panel mfa-panel">
+          <div class="panel-heading">
+            <div><span class="eyebrow">EXTRA PROTECTION</span><h2>Authenticator app</h2></div>
+          </div>
+          <div id="mfa-disabled-view">
+            <p class="muted-copy">Use Google Authenticator or another TOTP app to protect sign-ins with a second verification code.</p>
+            <button class="button button-primary" id="setup-mfa-button" type="button">Set up authenticator</button>
+          </div>
+          <div id="mfa-setup-view" class="is-hidden">
+            <p class="muted-copy">Scan this QR code in your authenticator app, then enter its six-digit code to enable MFA.</p>
+            <img id="mfa-qr" class="qr-code is-hidden" alt="Authenticator setup QR code">
+            <p class="manual-secret-label">Can't scan? Enter this setup key manually:</p>
+            <code id="mfa-manual-secret" class="manual-secret"></code>
+            <form id="enable-mfa-form" class="inline-form">
+              <label for="enable-mfa-code">Authenticator code</label>
+              <input id="enable-mfa-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" required>
+              <button class="button button-primary" type="submit">Verify and enable</button>
+            </form>
+          </div>
+          <div id="mfa-enabled-view" class="is-hidden">
+            <p class="muted-copy">Authenticator MFA is active. You'll need an app code after email verification when signing in.</p>
+            <form id="regenerate-backup-form" class="inline-form">
+              <label for="backup-auth-code">Authenticator code to regenerate backup codes</label>
+              <input id="backup-auth-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" required>
+              <button class="button button-outline" type="submit">Regenerate backup codes</button>
+            </form>
+            <form id="disable-mfa-form" class="inline-form">
+              <label for="disable-mfa-code">Enter an authenticator code to turn MFA off</label>
+              <input id="disable-mfa-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" required>
+              <button class="button button-danger" type="submit">Disable MFA</button>
+            </form>
+          </div>
+          <div id="backup-codes-view" class="is-hidden">
+            <p class="muted-copy">Save these backup codes somewhere safe. They are shown only once and each can be used once.</p>
+            <ul id="backup-codes-list"></ul>
+          </div>
+          <p class="form-message" id="mfa-message" role="status" aria-live="polite"></p>
+        </article>
+      </section>
+    </main>
+    <footer class="site-footer">SecureCloud <span>·</span> Secure Authentication and Authorization</footer>
+  </body>
+</html>
